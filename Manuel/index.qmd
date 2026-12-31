@@ -1,0 +1,21 @@
+# Introduction {.unnumbered}
+
+**Application** : [shiny.dcstats.org/nlinvis](https://shiny.dcstats.org/nlinvis/){target="_blank"}
+
+Deux ajustements peuvent suivre presque la même croissance pendant dix mois et raconter des histoires très différentes sur ce qui arrivera ensuite. Un algorithme peut aussi annoncer qu’il a convergé alors que la courbe obtenue passe loin des observations. Dans les deux cas, l’étape décisive consiste à revenir à la **fonction d’erreur**. Elle indique ce que l’on optimise, à partir de quelles données et avec quelle marge de manœuvre sur les paramètres.
+
+Ce manuel accompagne l’application Shiny **Régression non linéaire**. Il s’adresse aux étudiants qui savent lire un nuage de points et interpréter une pente. Les dérivées et les matrices sont introduites au moment où elles éclairent un calcul. Les exemples sont simulés. Certains paramètres ayant servi à générer les données sont donc connus, ce qui permet de distinguer la vérité de la simulation, l’estimation obtenue sur un échantillon et le résultat numérique d’un algorithme.
+
+## Ce que vous apprendrez à faire
+
+1. Passer d’une proposition de paramètres aux prédictions, aux résidus et à leur somme de carrés.
+2. Lire la même proposition dans l’espace des données et dans l’espace des paramètres.
+3. Expliquer un pas de Gauss-Newton, un pas raccourci et l’amortissement de Levenberg-Marquardt.
+4. Distinguer convergence numérique, qualité d’ajustement, précision des paramètres et qualité de prévision.
+5. Utiliser une coupe, un profil et une région de confiance pour examiner ce que les données permettent d’estimer.
+
+## Comment travailler avec le manuel
+
+Lisez d’abord les @sec-scr et @sec-modele en gardant le **Laboratoire** ouvert. Après le calcul guidé du @sec-algo, suivez les cinq missions du @sec-atelier. Pour chaque mission, notez une prédiction **avant** de déplacer un contrôle. Écrivez ensuite ce qui a changé, la valeur qui l’atteste et la conclusion que vous en tirez. Revenez aux @sec-inc et @sec-diag pour interpréter les résultats d’incertitude et de prévision. Les corrigés sont rassemblés à l’@sec-corriges.
+
+L’application limite chaque exemple à deux paramètres libres afin que la fonction d’erreur puisse être dessinée. Les calculs du manuel reprennent les jeux de données et le moteur R de la version révisée comportant le sélecteur **Carte des contours / Relief 3D** dans le Laboratoire. Les figures ont été tracées à partir de ces calculs, avec les réglages précisés dans les légendes.

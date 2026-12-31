@@ -1,0 +1,52 @@
+# Construire la fonction d’erreur {#sec-scr}
+
+## De la question scientifique au critère
+
+Supposons que l’on mesure une réponse $Y$ aux temps $t_1,\ldots,t_n$. On propose une fonction $f(t;\theta)$. Le vecteur $\theta$ contient des quantités inconnues, par exemple un plafond et une vitesse de croissance. Une écriture statistique possible est
+
+$$Y_i=f(t_i;\theta_0)+\varepsilon_i,$$
+
+où $\theta_0$ désigne le paramètre qui gouverne la moyenne conditionnelle si le modèle est bien spécifié et que les erreurs ont une moyenne conditionnelle nulle. Les erreurs $\varepsilon_i$ sont inconnues. Pour une paire **proposée** $\theta$, on peut calculer les résidus $r_i(\theta)=y_i-f(t_i;\theta)$. Positif, le résidu indique que l’observation est au-dessus de la courbe. Négatif, il indique l’inverse.
+
+La **fonction d’erreur** utilisée par l’application est la somme des carrés des résidus, ou SCR.
+
+$$S(\theta)=\sum_{i=1}^n r_i(\theta)^2
+          =\sum_{i=1}^n\big[y_i-f(t_i;\theta)\big]^2.$$
+
+Le carré empêche les erreurs de signes contraires de s’annuler et donne un poids important aux grands écarts. À échantillon fixe, minimiser $S$, $S/n$ ou $\sqrt{S/n}$ donne les mêmes paramètres. La racine ramène la valeur du critère dans l’unité de la réponse. La SCR brute, elle, s’exprime dans cette unité au carré et dépend du nombre d’observations.
+
+> L’estimation par moindres carrés consiste à chercher une paire $\widehat\theta$ pour laquelle la SCR est minimale parmi les paramètres admissibles. Le minimum de la SCR est une valeur du critère. L’estimation est la paire qui produit cette valeur.
+
+Pour des erreurs indépendantes, normales, de moyenne nulle et de variance commune, les moindres carrés donnent l’estimateur du maximum de vraisemblance de $\theta$. Le calcul de la SCR se fait sans supposer la normalité. Les hypothèses probabilistes deviennent indispensables quand on veut attribuer une couverture à un intervalle ou une région de confiance.
+
+~~~{=latex}
+\Needspace{10\baselineskip}
+~~~
+
+## Un calcul avec trois observations
+
+Pour $(t,y)=(0,1),(1,2),(2,4)$, essayons $f(t)=1+t$.
+
+| Temps | Observé | Prédit | Résidu | Résidu au carré |
+|---:|---:|---:|---:|---:|
+| 0 | 1 | 1 | 0 | 0 |
+| 1 | 2 | 2 | 0 | 0 |
+| 2 | 4 | 3 | 1 | 1 |
+
+La SCR vaut **1**. Passer par les deux premiers points laisse un écart entier au troisième. En répartissant les écarts, la droite $5/6+1{,}5t$ donne les résidus $1/6,-1/3,1/6$ et une SCR de **$1/6$**. Le calcul du pas au @sec-algo retrouve précisément cette droite.
+
+![Une observation à une unité au-dessus de la droite proposée. La hauteur du segment est le résidu en valeur absolue.](figures/residus.png){#fig-residus width=70%}
+
+## Un point sur la carte représente toute une courbe
+
+À gauche du **Laboratoire**, l’axe horizontal est le temps. À droite, les axes sont les paramètres. Un point $(\theta_1,\theta_2)$ de la carte détermine une courbe entière à gauche. La hauteur du relief est la SCR obtenue en additionnant les carrés de tous les segments de cette courbe. Une ligne de contour relie des paires qui donnent la même SCR. Deux paires situées sur un même contour peuvent donner des prévisions très différentes ailleurs dans le temps.
+
+Sur la carte, glissez pour agrandir une zone, puis double-cliquez pour revenir à la vue d’ensemble. Le zoom change le cadrage. Les paramètres pouvant être proposés par l’algorithme obéissent aux conditions du modèle, et un trajet peut sortir du cadre. Le sélecteur au-dessus du graphique permet de regarder le même relief en 3D lorsque **plotly** est disponible. Choisissez un départ sur la carte des contours.
+
+Comparez **SCR** et **log10(SCR)**. À SCR strictement positive, le logarithme conserve l’ordre des valeurs. Il rend souvent visibles des détails près d’une vallée en comprimant les grandes valeurs, mais ne change ni l’ajustement ni le critère que l’algorithme utilise.
+
+## Vérification rapide
+
+1. Les résidus de deux points sont $2$ et $-2$. Calculez leur contribution totale à la SCR.
+2. Si la réponse est mesurée en centimètres et que la SCR vaut $32$ pour huit observations, quelle est la RMSE d’ajustement et dans quelle unité ?
+3. Sur un contour, que peut-on affirmer des SCR et des courbes associées ?

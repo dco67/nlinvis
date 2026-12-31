@@ -1,0 +1,67 @@
+# Minimiser la SCR pas à pas {#sec-algo}
+
+## La jacobienne décrit les changements de prédiction
+
+Au point courant $\theta_k$, notons $J_{ij}=\partial f(t_i;\theta_k)/\partial\theta_j$. La ligne $i$ de $J$ décrit comment la prédiction de l’observation $i$ change quand les paramètres bougent un peu. Une colonne presque nulle indique que les prédictions répondent peu au paramètre correspondant. Deux colonnes presque proportionnelles indiquent que deux variations peuvent produire des effets similaires. Comme les dérivées dépendent des unités, examinez aussi l’ampleur du changement de paramètre qui est substantiellement plausible.
+
+Avec $r=y-f(\theta_k)$ et un déplacement $\delta$, la prédiction et le résidu sont approximativement
+
+$$f(\theta_k+\delta)\simeq f(\theta_k)+J\delta,\qquad
+r(\theta_k+\delta)\simeq r-J\delta.$$
+
+La pente de la SCR par rapport aux paramètres, ou gradient, vaut $-2J^\top r$. Un gradient significatif indique une direction de descente locale. Une valeur presque nulle peut correspondre à un minimum, à un plateau ou à un autre point stationnaire. Pour voir d’où vient l’arrêt, regardez la sensibilité des prédictions et la SCR atteinte.
+
+## Gauss-Newton et le pas complet
+
+Gauss-Newton minimise la SCR du **modèle linéarisé**, soit $\lVert r-J\delta\rVert^2$. Si $J$ est de rang plein, le déplacement proposé résout
+
+$$J^\top J\,\delta=J^\top r.$$
+
+Avec les trois observations du @sec-scr et le départ $(1,1)$, on a
+
+$$
+J=\begin{pmatrix}1&0\\1&1\\1&2\end{pmatrix},\quad
+J^\top J=\begin{pmatrix}3&3\\3&5\end{pmatrix},\quad
+J^\top r=\begin{pmatrix}1\\2\end{pmatrix}.
+$$
+
+La solution est $\delta=(-1/6,1/2)^\top$, d’où $\widehat\theta=(5/6,1{,}5)^\top$ et une SCR de $1/6$. Ici la linéarisation est exacte, donc un départ ordinaire suffit pour arriver en un pas accepté. Un départ déjà stationnaire peut demander zéro pas.
+
+Dans un modèle non linéaire, le minimum du modèle linéarisé peut proposer un déplacement trop grand. L’application essaie $\theta_k+\lambda\delta$ avec $\lambda=1$ puis $1/2,1/4,\ldots,1/256$, jusqu’à une proposition admissible qui réduit la **vraie** SCR. Un refus signifie qu’aucune des tentatives essayées n’a fait baisser le critère. Des déplacements sur d’autres directions ou depuis d’autres points peuvent encore réussir.
+
+## Levenberg-Marquardt et l’amortissement
+
+L’application résout un système du type [@marquardt1963]
+
+$$
+\big[J^\top J+\mu D\big]\,\delta=J^\top r,\qquad
+D\simeq\operatorname{diag}(J^\top J).
+$$
+
+Le moteur applique un petit plancher positif aux éléments de $D$. Il augmente $\mu$ après un essai infructueux et le diminue après un succès. L’amortissement change le système à résoudre et peut modifier la direction ainsi que la longueur du déplacement. Lorsque $J^\top J$ est inversible, le pas se rapproche de celui de Gauss-Newton à mesure que $\mu$ tend vers zéro. Un $\lambda=0{,}5$ raccourcit un déplacement déjà déterminé. Un $\mu=0{,}5$ n’a pas cette interprétation.
+
+Avec une amplitude périodique initiale nulle, la dérivée par rapport à $\omega$ est nulle, car $\partial f/\partial\omega = at\cos(\omega t)$. La dérivée par rapport à $a$ peut rester utile. Dans la mission 3, l’amortissement permet d’abord d’ajuster l’amplitude, après quoi la pulsation redevient sensible. Dans la mission 4, les deux colonnes sont au contraire très petites à l’échelle du problème. L’amortissement ne crée pas d’information là où les prédictions varient à peine.
+
+## Lire l’onglet Le pas
+
+Choisissez une itération dans le **Laboratoire**, puis ouvrez **Le pas**. À gauche, les contours pleins représentent la SCR du modèle complet et les tiretés celle de son approximation locale. Comparez le pas complet proposé et le point accepté. À droite, les deux méthodes sont comparées à partir du même départ. Le tableau détaille la SCR avant et après chaque tentative et précise quels essais ont été acceptés.
+
+La **Coupe de la SCR au point affiché** garde un paramètre fixe et fait varier l’autre. Elle reste disponible si aucun pas n’a été accepté. Une coupe change de forme quand on change la valeur du paramètre fixé. Il faut parfois explorer les deux axes ou revenir à la carte pour comprendre une vallée oblique.
+
+## Interpréter l’arrêt du calcul
+
+| État affiché | Ce qui s’est passé | Vérification |
+|---|---|---|
+| Convergence déclarée | Le moteur a jugé le déplacement négligeable ou le point suffisamment stationnaire. | Comparez la SCR et les courbes depuis d’autres départs. |
+| Jacobienne singulière | Les colonnes ne fournissent pas assez de directions indépendantes à ce point. | Changez le départ ou vérifiez quels paramètres modifient réellement les prédictions. |
+| Aucun pas accepté | Les propositions évaluées ont échoué à réduire la SCR. | Lisez les tentatives et localisez le point sur la carte ou sur une coupe. |
+| Plateau | Levenberg-Marquardt a détecté une faible sensibilité des prédictions et aucun progrès. | Comparez le niveau de SCR à celui d’un départ plus informatif. |
+| Maximum d’itérations | Le trajet a épuisé le nombre de pas autorisés par le moteur. | Regardez l’évolution de la SCR et la taille des derniers déplacements. |
+
+Une baisse rapide de la SCR suivie de faibles variations est fréquente. Pour décider si elle est suffisante, séparez l’échelle du critère, l’échelle de chaque paramètre et le niveau d’erreur acceptable dans le contexte étudié.
+
+## Vérification rapide
+
+6. Le pas complet augmenterait la SCR de 50 à 63. Le demi-pas la ferait descendre à 44. Quel essai le moteur retient-il ?
+7. Une colonne de $J$ est nulle, l’autre contient des valeurs non nulles. Quel est le rang de $J$ ? Comment l’amortissement peut-il aider ?
+8. Les paramètres ne bougent presque plus et la SCR reste très haute. Quelles vérifications faites-vous avant de conclure ?

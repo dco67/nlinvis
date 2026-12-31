@@ -1,0 +1,54 @@
+# Corrigés et repères numériques {#sec-corriges}
+
+## Vérifications rapides
+
+1. La contribution totale est $2^2+(-2)^2=8$.
+2. La RMSE vaut $\sqrt{32/8}=2$ centimètres. La SCR est en centimètres carrés.
+3. La SCR est identique sur un contour donné. Les paramètres et la forme des prédictions peuvent différer. Les extrapolations peuvent diverger.
+4. Oui. Le prédicteur $\log(t)$ est connu et les paramètres $b_0,b_1$ interviennent linéairement.
+5. Comparez les prévisions loin de la période observée, le profil du plafond et les observations tardives si elles existent. Examinez aussi la plausibilité des plateaux.
+6. Le moteur retient $\lambda=0{,}5$. La baisse réelle est $50-44=6$ unités de SCR.
+7. Le rang est 1. L’amortissement peut permettre de changer le paramètre auquel les prédictions sont sensibles. Après ce déplacement, la seconde colonne peut devenir informative.
+8. Relisez l’état du calcul, la SCR et les résidus. Examinez la coupe près du point, les tentatives et le résultat depuis un autre départ plausible.
+9. La coupe fixe l’autre paramètre. Le profil le réoptimise et peut ainsi suivre une direction de compensation.
+10. La forme quadratique décrit bien le contour **dans la plage affichée**. La validité des hypothèses et la couverture en situation non linéaire demandent une appréciation distincte.
+11. La borne n’est pas déterminée dans la plage explorée. On ne peut pas conclure que l’ensemble est illimité.
+12. Les deux valeurs portent sur des observations différentes et des effectifs différents. Comparez les modèles sur un ensemble commun et distinguez ajustement et prévision.
+13. Exemple. « L’algorithme a déclaré avoir convergé. Nous avons comparé la SCR à celle d’autres départs sur le même échantillon, puis calculé la RMSE sur une période réservée. »
+
+## Résultats des missions
+
+Les résultats sont arrondis. Le nombre de pas compte les **déplacements acceptés**. Le tableau des tentatives peut donc contenir davantage de lignes.
+
+| Exemple | Départ et algorithme | Paramètres à l’arrivée | SCR | Pas |
+|---|---|---|---:|---:|
+| Linéaire | Les trois départs, GN | $b_0=18{,}7534,\ b_1=3{,}33746$ | 174,86 | 1 |
+| Linéaire | Éloigné, LM | Même estimation à l’arrondi indiqué | 174,86 | 4 |
+| Gompertz à 10 mois | Défaut, GN | $A=14{,}1576,\ k=0{,}28533$ | 6,55 | 5 |
+| Gompertz à 10 mois | Difficile, GN | $A=712{,}9454,\ k=0{,}06236$ | 9,93 | 9 |
+| Gompertz à 36 mois | Défaut, GN | $A=80{,}3124,\ k=0{,}14983$ | 127,58 | 6 |
+| Périodique | Fréquence basse, GN | $a=7{,}9260,\ \omega=0{,}74648$ | 67,54 | 5 |
+| Périodique | Fréquence haute, GN | $a=1{,}1554,\ \omega=1{,}55726$ | 1 821,25 | 15 |
+| Logistique | Dans les données, GN | $c=5{,}5309,\ k=1{,}13415$ | 190,46 | 7 |
+
+**Mission 1.** Sur l’échelle de la SCR, la surface est quadratique et le modèle linéarisé correspond au modèle complet. L’algorithme amorti s’en approche en plusieurs pas selon le départ et son réglage.
+
+**Mission 2.** À 10 mois, l’erreur type locale de $A$ autour de 14,16 vaut environ **3,89**. Cette mesure locale ne reflète pas la seconde composante du profil. En révélation des mois 11 à 36, l’erreur signée au mois 36 pour l’ajustement **Défaut** est **+62,94**. Avec les 36 mois dans l’ajustement, on estime un plafond proche du 80 de la simulation. Le résultat tient à l’information apportée par les données tardives.
+
+**Mission 3.** Depuis **Amplitude nulle**, Gauss-Newton s’arrête à l’itération 0 avec une jacobienne singulière. Levenberg-Marquardt atteint la SCR **67,54** après quatre pas acceptés. Les deux départs de fréquence basse et haute mènent quant à eux à des courbes différentes même si les deux trajets convergent.
+
+**Mission 4.** Depuis **Transition tardive et raide**, la SCR initiale est **143 926,48**. Gauss-Newton tente neuf réductions de pas sans accepter de déplacement. Levenberg-Marquardt termine au départ avec un diagnostic de faible sensibilité. Le départ **Dans les données** place la transition là où les variations de $c$ et $k$ changent réellement les prédictions.
+
+**Mission 5.** Dans le périodique, le départ suggéré est proche de $a=7{,}9325,\ \omega=0{,}745$, ce qui mène à la meilleure vallée observée dans ce scénario. Pour Gompertz, le plafond proposé vaut **350**, la limite de la grille d’initialisation, à dix mois, et environ **84,02** à 36 mois. Ce contraste illustre la quantité d’information disponible. Les valeurs proposées sont des points de départ. Il faut lire le trajet et sa SCR finale séparément.
+
+## Un demi-pas que l’on peut retrouver dans Le pas
+
+Choisissez **Gompertz**, **36 mois**, **Défaut**, **Gauss-Newton**, et l’itération **0**. Les valeurs de référence de la première tentative sont les suivantes.
+
+| Tentative | Plafond $A$ | Vitesse $k$ | SCR réelle | Décision |
+|---|---:|---:|---:|---|
+| Départ | 45,000 | 0,30000 | 13 055,12 | Point courant |
+| Pas complet | 67,176 | 0,02478 | 90 748,48 | Refusé |
+| Demi-pas | 56,088 | 0,16239 | 6 872,49 | Accepté |
+
+Le demi-pas suit la même direction que le pas complet, avec un déplacement de moitié. La décision dépend de la **SCR réelle** évaluée après le déplacement. La linéarisation sert à proposer le pas.

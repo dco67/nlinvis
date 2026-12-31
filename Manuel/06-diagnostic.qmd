@@ -1,0 +1,29 @@
+# Mise en œuvre, diagnostic et compte rendu {#sec-diag}
+
+## Une démarche pour vos propres données
+
+1. **Formulez la question.** Le but est-il de décrire une courbe sur la période observée, d’estimer un paramètre interprétable ou de prévoir après cette période ? Le besoin de données tardives change selon le but.
+2. **Dessinez les données et explicitez le modèle.** Indiquez les unités, donnez le sens des paramètres et justifiez ceux que vous fixez. Dans l’application, les deux plateaux de la logistique sont imposés. Les considérer inconnus exigerait un autre modèle et davantage d’information.
+3. **Choisissez le critère et plusieurs départs plausibles.** Utilisez le graphique, les connaissances du domaine ou une transformation. Sur le même échantillon, comparez les arrivées et leur SCR. Vérifiez les conditions d’admissibilité et notez les arrêts numériques.
+4. **Examinez les résidus et l’incertitude.** Ouvrez **Diagnostic**, puis **Incertitude**. Un ajustement de faible SCR peut contenir un motif systématique dans ses résidus. Une courbe bien ajustée peut laisser un paramètre mal déterminé.
+5. **Vérifiez les prévisions à l’horizon visé.** Réservez des observations si possible. Pour une série temporelle, ajustez sur des données antérieures à la période d’évaluation afin de reproduire la situation réelle de prévision.
+6. **Documentez ce qui rend l’analyse reproductible.** Conservez les données, les réglages, le modèle, les valeurs initiales, le critère, l’algorithme et l’état final. Les deux boutons CSV de l’application exportent les données utilisées et les itérations acceptées. Les essais refusés se lisent dans **Le pas**.
+
+Lorsque la dispersion varie fortement ou que les observations sont dépendantes, la SCR ordinaire demeure un critère descriptif possible. Les erreurs types usuelles et les intervalles demandent alors une justification supplémentaire. Dans un travail de recherche, on peut envisager des moindres carrés pondérés ou un modèle explicite de variance et de dépendance. Ces approches répondent à des hypothèses différentes de celles du laboratoire.
+
+## Lire les résidus
+
+Dans **Résidus selon le temps**, cherchez une tendance, une oscillation persistante ou une rupture. Une alternance structurée dans le périodique peut révéler une pulsation mal choisie. Dans **Résidus selon la prédiction**, cherchez une dispersion qui s’élargit à mesure que la réponse prédite augmente. Un point isolé peut contribuer beaucoup à la SCR et mérite un retour au contexte de mesure. Un nuage qui semble aléatoire est un résultat descriptif. Il ne certifie pas à lui seul la normalité, l’indépendance ou la validité de l’extrapolation.
+
+Le dénominateur dépend de la question. La **RMSE** d’un ensemble de $m$ observations vaut $\sqrt{\sum e_i^2/m}$. Elle se lit dans l’unité de la réponse. L’écart type résiduel utilisé pour l’inférence dans l’application divise la SCR d’ajustement par $n-2$ avant de prendre la racine. Sur la période réservée, l’erreur $e_i=y_i-\widehat y_i$ reste signée. Une grande valeur positive à une date indique une sous-prévision à cette date.
+
+## Exemple de compte rendu
+
+> Nous avons ajusté une courbe de Gompertz aux dix premiers mois, avec le paramètre de forme fixé à 8. Depuis le départ $A=45$, $k=0{,}30$, Gauss-Newton a atteint une SCR de 6,55 et des estimations $A=14{,}16$, $k=0{,}2853$. Un autre départ a donné une SCR relativement proche (9,93) avec un plafond beaucoup plus élevé. Le profil de $A$ présentait deux composantes sous le seuil utilisé. Sur les dix mois d’ajustement, la RMSE était de 0,81 unité de réponse. Sur les mois 11 à 36, réservés à l’évaluation, elle était de 47,12 unités. Ces résultats indiquent qu’avec les seuls mois précoces, le plafond et la trajectoire à long terme sont mal déterminés. En réajustant la même forme sur les 36 mois, le plafond estimé passe à 80,31.
+
+Ce compte rendu précise quel ajustement a produit la RMSE de prévision. Après l’ajustement sur 36 mois, ces mêmes mois servent au calcul des paramètres. Ils décrivent désormais l’ajustement à la série complète. Pour évaluer les prévisions de ce nouveau modèle, il faudrait d’autres observations ou un protocole de validation adapté.
+
+## Vérification rapide
+
+12. Pourquoi une SCR de 127,58 sur 36 mois ne permet-elle pas de conclure que l’ajustement est pire que celui de SCR 6,55 sur dix mois ?
+13. Un rapport affirme « les paramètres ont convergé, donc la prévision est fiable ». Réécrivez ce résultat en indiquant deux vérifications nécessaires.

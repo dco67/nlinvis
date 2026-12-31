@@ -1,0 +1,56 @@
+project:
+  type: book
+  output-dir: _book
+lang: fr
+bibliography: references.bib
+book:
+  sidebar:
+    header: "[🖥️ Ouvrir l’application](https://shiny.dcstats.org/nlinvis/){.lien-app target=\"_blank\" style=\"display: inline-block; font-size: 1.05rem; font-weight: 600; line-height: 1.4; padding: .45rem .8rem; border-radius: .4rem; background: #0a58ca; color: #fff; text-decoration: none;\"}"
+  title: "La fonction d’erreur en régression non linéaire"
+  subtitle: "Des résidus à l’estimation des paramètres"
+  author: "Daniel Coulombe"
+  output-file: "Manuel_fonction_erreur"
+  cover-image: images/cover.png
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - 01-scr.qmd
+    - 02-modeles.qmd
+    - 03-algorithmes.qmd
+    - 04-atelier.qmd
+    - 05-incertitude.qmd
+    - 06-diagnostic.qmd
+    - references.qmd
+  appendices:
+    - A-corriges.qmd
+    - B-reproduction.qmd
+format:
+  html:
+    theme: cosmo
+  pdf:
+    pdf-engine: xelatex
+    documentclass: scrreprt
+    papersize: letter
+    fontsize: 11pt
+    geometry: margin=0.85in
+    toc-depth: 1
+    fig-pos: "htbp"
+    include-in-header:
+      text: |
+        \usepackage{needspace}
+        \usepackage{eso-pic}
+        \AtBeginDocument{\renewcommand{\maketitle}{}}
+    include-before-body: cover.tex
+    callout-icon: false
+    colorlinks: true
+    linkcolor: NavyBlue
+    urlcolor: NavyBlue
+  epub:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    cover-image: images/cover.png
+    css: styles.css
+    dev: ragg_png
+number-sections: true
+toc: true

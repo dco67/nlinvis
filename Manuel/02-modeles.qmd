@@ -1,0 +1,32 @@
+# Quatre modèles, quatre géométries {#sec-modele}
+
+## La non-linéarité concerne les paramètres
+
+Un modèle peut produire une courbe en fonction du temps tout en étant linéaire dans ses coefficients. Par exemple, $b_0+b_1t^2$ est linéaire en $b_0,b_1$. Aux moindres carrés, la matrice des prédicteurs contient alors les colonnes $1$ et $t^2$. Dans le modèle périodique, en revanche, la pulsation entre à l’intérieur d’un sinus. Doubler la pulsation ne double pas sa contribution. Dans Gompertz et la logistique, certains paramètres entrent dans une exponentielle.
+
+| Modèle | Fonction moyenne | Ce que les deux paramètres contrôlent |
+|---|---|---|
+| Linéaire | $b_0+b_1t$ | $b_0$ donne la réponse à $t=0$. $b_1$ donne la variation par unité de temps. |
+| Gompertz | $A\exp[-8\exp(-kt)]$ | $A>0$ est le plafond. $k>0$ règle la vitesse. Le coefficient de forme 8 est fixé. |
+| Périodique | $a\sin(\omega t)$ | $a$ règle l’amplitude avec son signe dans le calcul. Pour $\omega>0$, la période vaut $2\pi/\omega$. |
+| Logistique | $100/[1+\exp\{-k(t-c)\}]$ | $c$ est le temps où la réponse atteint 50. La pente à ce temps vaut $25k$. Les plateaux sont fixés à 0 et 100. |
+
+Dans la simulation de Gompertz, le plafond est 80 et $k=0{,}15$. Le point d’inflexion théorique se trouve à $\log(8)/k$, soit environ 13,86 mois. Avec 10 mois, on observe la partie précoce, et des combinaisons très différentes de $A$ et $k$ peuvent se rapprocher sur ce tronçon. Les données simulées ont été bornées entre 0 et 100. Le modèle ajusté à plafond libre n’impose pas la borne supérieure de 100 à ses extrapolations.
+
+Pour le périodique, une pulsation trop élevée peut malgré tout reproduire une partie des oscillations. On peut alors trouver plusieurs vallées à des hauteurs très différentes. La paramétrisation en signe libre admet aussi des symétries, par exemple $(a,\omega)$ et $(-a,-\omega)$ donnent la même courbe. La carte usuelle montre une plage de pulsations et d’amplitudes positives, tandis que le calcul n’est pas borné par le cadre.
+
+## Lire la géométrie sans surinterpréter
+
+- **Bol quadratique.** Dans la régression linéaire de l’application, les deux colonnes du plan d’expérience sont indépendantes. Le minimum est unique et la SCR croît quadratiquement quand on s’en éloigne.
+- **Vallée allongée ou courbée.** Les paramètres peuvent se compenser. Une direction est bien déterminée tandis qu’une autre laisse les prédictions presque inchangées sur les temps observés. La forme et la largeur apparentes dépendent aussi des unités des axes.
+- **Plusieurs vallées.** Un minimum local peut avoir une SCR nettement supérieure à celle d’un autre minimum. Multiplier des départs plausibles aide à explorer le relief.
+- **Plateau.** Près d’une transition logistique très tardive et très raide, toutes les observations sont sur la partie presque horizontale de la courbe. La SCR peut rester très grande alors que les prédictions répondent très peu à une petite modification des paramètres.
+
+![Trois départs dans la régression linéaire conduisent au même point. Les contours affichent le logarithme de la SCR.](figures/bol.png){#fig-bol width=88%}
+
+Un changement de départ renseigne sur la **recherche numérique**. Ajouter les observations tardives de Gompertz change les **données** et donc la fonction d’erreur elle-même. Refaire les deux manipulations séparément aide à savoir si la difficulté vient surtout du départ ou de l’information disponible.
+
+## Vérification rapide
+
+4. Le modèle $b_0+b_1\log(t)$, avec $t>0$, est-il linéaire en ses paramètres ?
+5. Deux trajectoires aboutissent à des paramètres très différents qui donnent des courbes presque confondues sur la période observée. Qu’examineriez-vous avant de privilégier une interprétation du plafond ?

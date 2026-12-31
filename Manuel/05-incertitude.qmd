@@ -1,0 +1,55 @@
+# Que sait-on des paramètres estimés ? {#sec-inc}
+
+## Partir d’un ajustement à examiner
+
+La convergence est une propriété du **trajet numérique**. Un faible résidu moyen est une propriété de l’**ajustement**, et la précision des paramètres dépend du relief de la SCR autour des valeurs plausibles. Ces trois propriétés peuvent varier indépendamment. Dans le Laboratoire, l’application compare la SCR atteinte à d’autres points explorés. Si elle trouve un point nettement meilleur, l’onglet **Incertitude** propose de repartir de celui-ci. Une recherche sur grille et quelques trajets peuvent repérer une meilleure solution. Ils n’établissent pas à eux seuls que toutes les vallées ont été examinées.
+
+On suppose ici des erreurs indépendantes, de variance commune, un modèle moyen convenable et des paramètres localement estimables. Pour lire l’incertitude classique, il faut aussi suffisamment d’information pour que la linéarisation soit utilisable ou que la calibration approchée donne une description raisonnable [@bates1988]. Une borne active, un modèle peu sensible, une série fortement dépendante ou des valeurs censurées demandent un autre cadre. Le plafonnement et le plancher imposés aux réponses de la simulation de Gompertz donnent une raison supplémentaire de lire les intervalles de cet exemple comme une démonstration de méthode.
+
+## L’ellipse linéarisée
+
+Avec $p=2$, évaluons $J$ à l’estimation. Le moteur estime l’échelle résiduelle et la covariance locale par
+
+$$
+s^2=\frac{S(\widehat\theta)}{n-2},
+\qquad
+\widehat V=s^2(J^\top J)^{-1}.
+$$
+
+La racine d’une diagonale de $\widehat V$ est une **erreur type**. Pour un intervalle individuel linéarisé, on prend $\widehat\theta_j\pm t_{0{,}975;n-2}\operatorname{ET}(\widehat\theta_j)$. L’ellipse conjointe décrit une région en deux dimensions. Une paire appartient à cette ellipse si sa distance quadratique, évaluée avec $\widehat V^{-1}$, ne dépasse pas $2F_{0{,}95;2,n-2}$. Deux intervalles individuels à 95 % pris ensemble ne forment pas cette région conjointe.
+
+Une ellipse allongée peut indiquer une forte compensation entre les paramètres. La corrélation des estimations décrit la relation **locale** entre leurs variations dans l’approximation linéaire. Une faible erreur type du plafond indique une bonne précision locale dans le modèle posé. Elle ne mesure ni la justesse du mécanisme proposé ni l’exactitude d’une prévision lointaine.
+
+## La région fondée sur la SCR
+
+On peut évaluer le modèle complet à chaque paire $\theta$ et comparer sa SCR à celle de l’ajustement retenu. Le contour conjoint affiché correspond au seuil
+
+$$
+S(\theta)\le S(\widehat\theta)
+  \left[1+\frac{2}{n-2}F_{0{,}95;2,n-2}\right].
+$$
+
+Ce seuil permet de comparer l’augmentation de SCR au bruit résiduel estimé. Dans la régression linéaire à erreurs normales, indépendantes et de variance constante, cette construction a la couverture annoncée. En régression non linéaire, la calibration par $F$ est **approximative**. Le modèle complet peut dessiner une région asymétrique ou morcelée, tandis que l’approximation quadratique donne une ellipse [@bates1988].
+
+La carte de l’onglet montre une **vue locale**. La courbe du contour peut se poursuivre hors cadre. L’échelle de couleurs et la densité de la grille influencent l’apparence, tandis que le seuil s’applique à la SCR originale.
+
+## Coupe, profil et composantes disjointes
+
+Pour étudier $A$, on peut comparer deux fonctions.
+
+- **Coupe.** On fixe $k=\widehat k$, puis on calcule $S(A,\widehat k)$ pour chaque $A$.
+- **Profil.** Pour chaque $A$, on cherche $k$ qui minimise $S(A,k)$ dans la plage explorée. On laisse donc au modèle la possibilité de compenser.
+
+Lorsque $\widehat k$ est admissible dans la recherche, la SCR profilée est inférieure ou égale à celle de la coupe. Une coupe étroite peut sembler très précise parce qu’elle traite le second paramètre comme connu. Le profil conserve la flexibilité du modèle. L’application utilise ici le seuil individuel $S(\widehat\theta)[1+F_{0{,}95;1,n-2}/(n-2)]$, distinct du seuil conjoint de la carte.
+
+![Profil du plafond de Gompertz à dix mois. Les bandes bleues marquent les deux composantes détectées sous le seuil individuel. Une échelle logarithmique permet de voir les deux zones.](figures/profil.png){#fig-profil width=78% fig-pos="H"}
+
+Dans la @fig-profil, la limite individuelle est d’environ **10,91** en unités de SCR. L’intervalle de Wald de $A$ va d’environ **5,19 à 23,12**. Le profil retrouve deux composantes numériques, **8,76 à 50,98** et **295,63 à 1 256,01**. L’écart entre ces plages et l’intervalle de Wald est le résultat pédagogique central du scénario à dix mois. Il montre qu’une approximation locale peut donner une idée incomplète des valeurs compatibles avec le seuil.
+
+La recherche est bornée et les frontières sont interpolées sur une grille. Un astérisque dans le tableau signale qu’une limite n’a pas été déterminée dans la plage examinée. Les ensembles obtenus peuvent dépendre de la finesse et de l’étendue du calcul. Évitez d’interpréter toutes les décimales affichées comme une précision statistique.
+
+## Vérification rapide
+
+9. Deux paramètres sont fortement corrélés dans l’approximation locale. Pourquoi la coupe peut-elle paraître plus étroite que le profil ?
+10. Le contour de la région et l’ellipse coïncident à l’écran. Qu’est-ce qui est raisonnable d’en déduire ?
+11. Un ensemble profilé atteint le bord de la plage. Que pouvez-vous écrire au sujet de cette borne ?

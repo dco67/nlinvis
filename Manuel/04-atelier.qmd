@@ -1,0 +1,61 @@
+# Cinq missions dans l’application {#sec-atelier}
+
+Ouvrez le **Laboratoire** et utilisez le menu **Mission** pour retrouver chaque scénario. Pour les résultats de référence ci-dessous, choisissez **Gauss-Newton** sauf indication contraire. Dans le compte rendu de chaque exercice, indiquez le modèle, la plage de données, le départ, l’algorithme, l’état d’arrêt et la SCR finale. Pour comparer deux départs, gardez le même échantillon.
+
+## Mission 1 · Le départ change-t-il la solution ?
+
+**Prédiction.** Un départ très éloigné exige-t-il davantage de pas de Gauss-Newton ?
+
+1. Choisissez **Linéaire**, puis **Défaut**. À l’itération zéro, désignez un point du graphique et vérifiez le signe de son résidu.
+2. Avancez d’un pas. Notez la pente, l’ordonnée à l’origine et la SCR. Répétez avec **Éloigné** et **Opposé**.
+3. Essayez **Levenberg-Marquardt** depuis **Éloigné**. Comparez le nombre de pas acceptés et l’ajustement à l’arrivée. Dans **Le pas**, expliquez pourquoi les contours des deux SCR se recouvrent ici.
+
+**À remettre.** Un tableau par départ et algorithme, puis une phrase reliant le caractère quadratique de la SCR à la stabilité de la solution.
+
+## Mission 2 · Que sait-on du plafond avant de l’observer ?
+
+**Prédiction.** Dix mois suffisent-ils pour estimer avec précision le plafond, alors que le point d’inflexion de la simulation arrive vers le mois 14 ?
+
+1. Choisissez **Gompertz**, **10 mois**, **Défaut**. Allez à l’arrivée. Relevez $A$, $k$ et la SCR, puis ouvrez **Incertitude**. Comparez la coupe et le profil de $A$. Cherchez si l’ensemble sous le seuil est d’un seul tenant.
+2. Revenez au **Laboratoire** et cochez **Afficher les mois non utilisés**. Faites la différence entre les points utilisés et ceux qui restent en réserve. Comparez dans **Diagnostic** la RMSE sur la période ajustée et sur la période de prévision.
+3. Sur les mêmes dix mois, essayez **Difficile**. Comparez sa SCR, ses paramètres, la courbe extrapolée et le message dans **Incertitude**.
+4. Passez à **36 mois**, revenez au départ **Défaut** et recommencez. Expliquez en quoi les mois tardifs réduisent l’ambiguïté sur $A$.
+
+La @fig-gomp montre deux courbes supplémentaires. Pour chacune, on a fixé $k$, puis trouvé le meilleur $A$ pour les dix mois. Ces deux ajustements conditionnels servent à montrer la compensation entre les paramètres. La courbe $k=0{,}15$ a une SCR de 11,30 et prévoit 58,43 au mois 36. La courbe $k=0{,}20$ a une SCR de 8,99 et prévoit 28,78 au même mois.
+
+![Deux ajustements sur dix mois. Les points ouverts sont gardés en réserve. Les segments tiretés montrent les prévisions au-delà du mois 10.](figures/gompertz.png){#fig-gomp width=90%}
+
+**À remettre.** Un paragraphe sur le plafond estimé et un autre sur la capacité de prévision. Appuyez-vous sur les données effectivement utilisées dans chaque calcul.
+
+## Mission 3 · Deux convergences, deux ajustements
+
+1. Dans le **Périodique**, lancez **Fréquence basse**. Affichez le dernier point et cliquez sur **Mémoriser ce trajet**.
+2. Faites de même avec **Fréquence haute**. Comparez les courbes sur les données, les deux arrivées sur la carte et les SCR.
+3. Essayez **Amplitude nulle** avec Gauss-Newton puis avec Levenberg-Marquardt. Dans les deux cas, regardez l’état du calcul au dernier point. Expliquez l’arrêt ou la poursuite à partir des deux colonnes de la jacobienne.
+4. Depuis l’arrivée de **Fréquence haute**, lisez le message d’**Incertitude**. Si vous utilisez le bouton pour repartir du meilleur point exploré, identifiez le nouveau départ avant de comparer les résultats.
+
+![Courbes d’arrivée de Gauss-Newton pour les deux départs périodiques.](figures/sinus.png){#fig-sinus width=88%}
+
+**À remettre.** Expliquez pourquoi le code de convergence, pris isolément, ne suffit pas pour choisir la courbe à retenir.
+
+## Mission 4 · Examiner un plateau sans quitter le point de départ
+
+1. En **Logistique**, commencez avec **Transition tardive et raide**. Placez-vous à l’itération zéro et décrivez la position de la courbe par rapport aux observations.
+2. Dans **Le pas**, examinez le tableau des tentatives et ouvrez **Coupe de la SCR au point affiché**. Faites varier le milieu $c$, puis la raideur $k$. Repérez le point correspondant au départ.
+3. Comparez les deux algorithmes depuis ce même départ, puis repassez à **Dans les données**. Notez comment changent le trajet et la SCR finale.
+
+![Coupes de la SCR logistique. Déplacer le milieu $c$ très loin de la zone observée laisse la SCR presque constante. Chaque courbe garde sa propre raideur $k$ fixe.](figures/plateau.png){#fig-plateau width=88%}
+
+**À remettre.** Décrivez le plateau en termes de sensibilité des prédictions et de niveau de la SCR.
+
+## Mission 5 · Proposer un meilleur point de départ
+
+En **Périodique**, partez de **Fréquence haute**, relevez la mauvaise arrivée, puis cliquez sur **Départ suggéré**. Lisez la méthode proposée et refaites la comparaison en logistique et en Gompertz. Distinguez la SCR **initiale** du point suggéré et la SCR **finale** après optimisation.
+
+- **Périodique.** À $\omega$ fixé, la meilleure amplitude s’obtient comme une pente de régression sans constante sur $\sin(\omega t_i)$. La recherche sur grille ne porte alors que sur $\omega$.
+- **Logistique.** Sur les réponses suffisamment éloignées de 0 et 100, la transformation $\operatorname{logit}(y/100)$ permet de proposer une droite de pente $k$ et d’ordonnée à l’origine $-kc$.
+- **Gompertz.** Pour chaque plafond admissible essayé, la transformation $\log[-\log(y/A)]$ conduit à une pente indicative $-k$. Le moteur transforme prudemment les observations aux limites et choisit la proposition à plus faible SCR sur l’échelle originale.
+
+Une transformation peut changer le poids attribué aux observations et la relation entre erreurs et prédictions. Ces méthodes servent à **initialiser**. L’ajustement final minimise la SCR des réponses originales. Avec seulement dix mois, un plafond suggéré à la limite de la grille doit faire examiner la plage et l’information disponible.
+
+**À remettre.** Donnez un cas où le départ proposé améliore l’ajustement final et un cas où une meilleure initialisation laisse une incertitude importante.

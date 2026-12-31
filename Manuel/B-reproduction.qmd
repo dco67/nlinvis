@@ -1,0 +1,61 @@
+# Reproduire l’ajustement dans R {#sec-repro}
+
+## Ajuster Gompertz sur les 36 mois
+
+Exportez les données de l’application après avoir choisi **Gompertz** et **36 mois**. Le CSV contient les colonnes **t** et **y**. Dans la version étudiée, la virgule sert de séparateur décimal et le point-virgule sépare les champs. Le code ci-dessous utilise les moindres carrés non linéaires de R [@rnls], avec un départ proche de la solution dans ce scénario.
+
+~~~r
+d <- read.csv2("donnees-gompertz.csv")
+fit <- nls(
+  y ~ A * exp(-8 * exp(-k * t)),
+  data = d,
+  start = list(A = 80, k = 0.15)
+)
+
+coef(fit)
+sum(residuals(fit)^2)
+summary(fit)
+
+plot(d$t, residuals(fit),
+     xlab = "Mois", ylab = "Résidu (observé − prédit)")
+abline(h = 0, lty = 2)
+~~~
+
+La SCR attendue est proche de **127,58**. La fonction **nls()** et l’application utilisent leurs propres détails de calcul et règles d’arrêt. Pour comparer les deux implémentations, contrôlez d’abord les données, le modèle, la SCR et les paramètres d’arrivée.
+
+## Évaluer une prévision à horizon fixé
+
+Gardez le fichier complet et construisez deux ensembles. Refaites l’ajustement sur les dix premiers mois. Le départ choisi ici mène à la solution basse du scénario. Un autre départ peut aboutir à une autre vallée.
+
+~~~r
+train <- subset(d, t <= 10)
+reserve <- subset(d, t > 10)
+
+fit10 <- nls(
+  y ~ A * exp(-8 * exp(-k * t)),
+  data = train,
+  start = list(A = 14, k = 0.28)
+)
+
+rmse <- function(observe, predit) {
+  sqrt(mean((observe - predit)^2))
+}
+
+rmse(train$y, predict(fit10, newdata = train))
+rmse(reserve$y, predict(fit10, newdata = reserve))
+~~~
+
+Attendez-vous à environ **0,81** et **47,12**. Le choix de départ n’a utilisé aucune observation réservée. Pour un projet de recherche, distinguez aussi ce qui a servi à choisir la *forme* du modèle de ce qui reste disponible pour en évaluer la prévision.
+
+## Repères de notation
+
+| Symbole | Lecture |
+|---|---|
+| $r_i$ | Résidu, observé moins prédit |
+| $S(\theta)$, SCR | Somme des carrés des résidus pour une proposition |
+| $J$ | Jacobienne des prédictions, une colonne par paramètre |
+| $\delta$ | Déplacement proposé |
+| $\lambda$ | Facteur de raccourcissement du pas dans Gauss-Newton |
+| $\mu$ | Intensité de l’amortissement dans Levenberg-Marquardt |
+| $s$ | Écart type résiduel calculé avec $n-2$ degrés de liberté |
+| RMSE | Racine de la moyenne des erreurs au carré, dans l’unité de la réponse |
